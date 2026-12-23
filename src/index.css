@@ -1,0 +1,396 @@
+/* Visual Design System extracted from Tailor Book reference */
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
+  --bg: #e8f0f8;
+  --glass: #ffffffa8;
+  --glass-strong: #ffffffd6;
+  --edge: #fff;
+  --ink: #3b404c;
+  --mut: #737a89;
+  --peach: #ffcdb8;
+  --lilac: #c9d0f5;
+  --cream: #fdf0dc;
+  --dark: #17181c;
+  --on: #fff;
+  --red: #c33b30;
+  --green: #189e52;
+  --amber: #c27803;
+  --kb-bg: #f2f5fbeb;
+  --key: #ffffffc4;
+  --key-on: #e7edf7;
+  --shadow: 0 8px 24px #3b404c12;
+  --shadow-lg: 0 16px 40px #3b404c1a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #000000;
+    --glass: #ffffff12;
+    --glass-strong: #ffffff1d;
+    --edge: #ffffff1f;
+    --ink: #eceef4;
+    --mut: #a5abba;
+    --peach: #7a4a3a;
+    --lilac: #343b66;
+    --cream: #4a3d2c;
+    --dark: #f4f5f8;
+    --on: #17181c;
+    --red: #ff9d93;
+    --green: #4ade80;
+    --amber: #fbbf24;
+    --kb-bg: #191d28f0;
+    --key: #ffffff18;
+    --key-on: #ffffff2c;
+    --shadow: 0 8px 24px #00000038;
+    --shadow-lg: 0 16px 40px #00000055;
+  }
+
+  :root:not([data-theme="light"]) body {
+    background: #000000;
+  }
+
+  :root:not([data-theme="light"]) .card-peach,
+  :root:not([data-theme="light"]) .card-lilac {
+    background: var(--glass);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --glass: #ffffff12;
+  --glass-strong: #ffffff1d;
+  --edge: #ffffff1f;
+  --ink: #eceef4;
+  --mut: #a5abba;
+  --peach: #7a4a3a;
+  --lilac: #343b66;
+  --cream: #4a3d2c;
+  --dark: #f4f5f8;
+  --on: #17181c;
+  --red: #ff9d93;
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --kb-bg: #191d28f0;
+  --key: #ffffff18;
+  --key-on: #ffffff2c;
+  --shadow: 0 8px 24px #00000038;
+  --shadow-lg: 0 16px 40px #00000055;
+}
+
+:root[data-theme="dark"] body {
+  background: #000000;
+}
+
+:root[data-theme="dark"] .card-peach,
+:root[data-theme="dark"] .card-lilac {
+  background: var(--glass);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button,
+.pill,
+label {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font: 16px/1.45 Urbanist, system-ui, -apple-system, sans-serif;
+  background:
+    radial-gradient(circle at 90% 20%, var(--peach), transparent 40%),
+    radial-gradient(circle at 10% 45%, var(--lilac), transparent 45%),
+    radial-gradient(circle at 60% 8%, var(--cream), transparent 35%),
+    var(--bg);
+  background-attachment: fixed;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+/* Glassmorphic Card */
+.card {
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: 28px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.card-peach {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--peach) 60%, var(--glass)), var(--glass));
+}
+
+.card-lilac {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--lilac) 60%, var(--glass)), var(--glass));
+}
+
+.card-selected {
+  border-color: var(--dark);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--peach) 45%, var(--glass-strong)), color-mix(in srgb, var(--lilac) 40%, var(--glass-strong)));
+  box-shadow: 0 0 0 2px var(--dark), var(--shadow-lg);
+}
+
+/* Buttons & Pills */
+button,
+.pill {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: 99px;
+  padding: 12px 20px;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button.primary {
+  background: var(--dark);
+  color: var(--on);
+  border-color: var(--dark);
+}
+
+button.primary:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+button.ghost {
+  background: var(--glass);
+  border-color: var(--edge);
+}
+
+button.danger {
+  background: color-mix(in srgb, var(--red) 15%, var(--glass));
+  border-color: color-mix(in srgb, var(--red) 45%, var(--edge));
+  color: var(--red);
+}
+
+/* Inputs */
+.field-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mut);
+  margin-bottom: 8px;
+}
+
+input.glass-input,
+select.glass-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--glass-strong);
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  padding: 15px 18px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input.glass-input::placeholder {
+  color: var(--mut);
+  opacity: 0.7;
+}
+
+input.glass-input:focus,
+select.glass-input:focus {
+  outline: none;
+  border-color: var(--dark);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--peach) 65%, transparent);
+}
+
+input.glass-input.input-error {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 25%, transparent);
+}
+
+/* Status Badges — soft glassmorphic pills matching Tailor Book */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--edge);
+  background: var(--glass);
+  color: var(--ink);
+}
+
+.status-badge.st-available {
+  background: color-mix(in srgb, #25d366 16%, var(--glass));
+  border-color: var(--edge);
+  color: var(--ink);
+}
+
+.status-badge.st-available .status-dot {
+  background: var(--green);
+}
+
+.status-badge.st-busy {
+  background: color-mix(in srgb, var(--peach) 55%, var(--glass));
+  border-color: var(--edge);
+  color: var(--ink);
+}
+
+.status-badge.st-busy .status-dot {
+  background: var(--ink);
+  opacity: 0.7;
+}
+
+.status-badge.st-break {
+  background: color-mix(in srgb, var(--cream) 70%, var(--glass));
+  border-color: var(--edge);
+  color: var(--ink);
+}
+
+.status-badge.st-break .status-dot {
+  background: var(--amber);
+}
+
+.status-badge.st-unavailable {
+  background: var(--glass);
+  border-color: var(--edge);
+  color: var(--mut);
+}
+
+.status-badge.st-unavailable .status-dot {
+  background: var(--red);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: currentColor;
+}
+
+/* Animations */
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-in {
+  animation: pageIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes subtlePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 35%, transparent), var(--shadow);
+  }
+  50% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--green) 0%, transparent), var(--shadow-lg);
+  }
+}
+
+.highlight-pulse {
+  animation: subtlePulse 2.2s ease-in-out 2;
+}
+
+/* Modal */
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: #0006;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 400px;
+  background: var(--kb-bg);
+  border: 1px solid var(--edge);
+  border-radius: 28px;
+  padding: 24px;
+  box-shadow: 0 20px 50px #0004;
+  text-align: center;
+}
+
+/* Tablet Container */
+.tablet-shell {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 22px 24px 40px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* LED Display Container */
+.led-shell {
+  width: 100%;
+  min-height: 100vh;
+  padding: 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mut {
+  color: var(--mut);
+}
+
+.late {
+  color: var(--red);
+}
