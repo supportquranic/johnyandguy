@@ -191,6 +191,77 @@ export const LedDisplayPage: React.FC = () => {
         </div>
       )}
 
+      {/* TOP HERO SECTION: UP NEXT */}
+      <section className="card card-lilac" style={{ padding: '22px 28px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <UserCheck size={24} />
+            <h2 style={{ fontSize: '24px', fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase' }}>
+              Up Next
+            </h2>
+          </div>
+          <span className="mut" style={{ fontSize: '15px', fontWeight: 600 }}>
+            {upcomingTokens.length} waiting in queue
+          </span>
+        </div>
+
+        {upcomingTokens.length === 0 ? (
+          <div className="mut" style={{ fontSize: '18px', padding: '14px 0', textAlign: 'center' }}>
+            No customers currently waiting. Walk right up to the kiosk!
+          </div>
+        ) : (
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+              gap: '12px',
+            }}
+          >
+            {upcomingTokens.slice(0, 8).map((item) => {
+              const emp = state.employees.find((e) => e.id === item.token.employeeId);
+              return (
+                <div
+                  key={item.token.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '12px',
+                    padding: '14px 18px',
+                    borderRadius: '18px',
+                    background: 'var(--glass-strong)',
+                    border: '1px solid var(--edge)',
+                    fontSize: '20px',
+                    fontWeight: 600,
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                    <span
+                      style={{
+                        padding: '5px 12px',
+                        borderRadius: '99px',
+                        background: 'var(--dark)',
+                        color: 'var(--on)',
+                        fontSize: '18px',
+                        fontWeight: 700,
+                      }}
+                    >
+                      {item.token.displayCode}
+                    </span>
+                    <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {item.token.customerName}
+                    </span>
+                  </div>
+                  <div className="mut" style={{ fontSize: '16px', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                    {emp?.name} • Chair {item.token.chairNumber} • ~{item.estimatedWaitMinutes}m
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
       {/* MAIN SECTION - CHAIR & EMPLOYEE STATUS */}
       <section
         style={{
@@ -373,7 +444,7 @@ export const LedDisplayPage: React.FC = () => {
         })}
       </section>
 
-      {/* BOTTOM SECTION: UP NEXT & RECENTLY COMPLETED */}
+      {/* BOTTOM SECTION: CURRENTLY BUSY & RECENTLY COMPLETED */}
       <section
         style={{
           display: 'grid',
@@ -382,37 +453,37 @@ export const LedDisplayPage: React.FC = () => {
           flex: 1,
         }}
       >
-        {/* UP NEXT */}
-        <div className="card card-lilac" style={{ padding: '22px 26px', display: 'flex', flexDirection: 'column' }}>
+        {/* CURRENTLY BUSY */}
+        <div className="card" style={{ padding: '22px 26px', display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <UserCheck size={22} />
-              <h2 style={{ fontSize: '22px', fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase' }}>
-                Up Next
+              <Clock size={22} />
+              <h2 style={{ fontSize: '20px', fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase' }}>
+                Currently Busy
               </h2>
             </div>
             <span className="mut" style={{ fontSize: '14px', fontWeight: 600 }}>
-              {upcomingTokens.length} waiting in queue
+              {employeeMetricsList.filter((m) => m.currentToken !== null).length} active chairs
             </span>
           </div>
 
-          {upcomingTokens.length === 0 ? (
-            <div className="mut" style={{ fontSize: '18px', padding: '24px 0', textAlign: 'center' }}>
-              No customers currently waiting. Walk right up to the kiosk!
+          {employeeMetricsList.filter((m) => m.currentToken !== null).length === 0 ? (
+            <div className="mut" style={{ fontSize: '16px', padding: '18px 0', textAlign: 'center' }}>
+              All chairs are currently free.
             </div>
           ) : (
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
                 gap: '10px',
               }}
             >
-              {upcomingTokens.slice(0, 8).map((item) => {
-                const emp = state.employees.find((e) => e.id === item.token.employeeId);
-                return (
+              {employeeMetricsList
+                .filter((m) => m.currentToken !== null)
+                .map(({ employee, currentToken, remainingCurrentSeconds }) => (
                   <div
-                    key={item.token.id}
+                    key={employee.id}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
@@ -422,33 +493,24 @@ export const LedDisplayPage: React.FC = () => {
                       borderRadius: '18px',
                       background: 'var(--glass-strong)',
                       border: '1px solid var(--edge)',
-                      fontSize: '18px',
-                      fontWeight: 600,
+                      fontSize: '16px',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                      <span
-                        style={{
-                          padding: '4px 10px',
-                          borderRadius: '99px',
-                          background: 'var(--dark)',
-                          color: 'var(--on)',
-                          fontSize: '16px',
-                          fontWeight: 700,
-                        }}
-                      >
-                        {item.token.displayCode}
-                      </span>
-                      <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {item.token.customerName}
-                      </span>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontWeight: 700 }}>
+                        {currentToken!.displayCode} — {currentToken!.customerName}
+                      </div>
+                      <div className="mut" style={{ fontSize: '13px', fontWeight: 600 }}>
+                        Chair {employee.chairNumber} • {employee.name}
+                      </div>
                     </div>
-                    <div className="mut" style={{ fontSize: '15px', fontWeight: 600, whiteSpace: 'nowrap' }}>
-                      {emp?.name} • Chair {item.token.chairNumber} • ~{item.estimatedWaitMinutes}m
-                    </div>
+                    <strong style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                      {remainingCurrentSeconds === 0
+                        ? 'Finishing'
+                        : `${formatCountdown(remainingCurrentSeconds)} left`}
+                    </strong>
                   </div>
-                );
-              })}
+                ))}
             </div>
           )}
         </div>
