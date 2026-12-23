@@ -8,6 +8,7 @@ import {
   SlidersHorizontal,
   User,
   Users,
+  Zap,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { InstallPwaButton } from '../components/InstallPwaButton';
@@ -62,6 +63,18 @@ export const TabletKioskPage: React.FC = () => {
     [state, now]
   );
 
+  const fastestMetrics = useMemo(() => {
+    const eligible = employeeMetricsList.filter(
+      (m) => m.employee.status !== 'UNAVAILABLE'
+    );
+    if (eligible.length === 0) return null;
+    return [...eligible].sort(
+      (a, b) =>
+        a.estimatedWaitSecondsForNewCustomer - b.estimatedWaitSecondsForNewCustomer ||
+        a.queueLength - b.queueLength
+    )[0];
+  }, [employeeMetricsList]);
+
   // Live token from shared state so confirmation screen updates automatically if queue moves
   const liveGeneratedToken: Token | null = useMemo(() => {
     if (!generatedTokenId) return null;
@@ -107,11 +120,16 @@ export const TabletKioskPage: React.FC = () => {
 
   const handleGenerateToken = () => {
     if (!selectedEmployeeId || selectedServiceIds.length === 0) return;
+    const resolvedEmployeeId =
+      selectedEmployeeId === 'ANY_FREE'
+        ? fastestMetrics?.employee.id
+        : selectedEmployeeId;
+    if (!resolvedEmployeeId) return;
     const token = createToken({
       customerName,
       customerPhone,
       serviceIds: selectedServiceIds,
-      employeeId: selectedEmployeeId,
+      employeeId: resolvedEmployeeId,
     });
     setGeneratedTokenId(token.id);
     setStep(4);
@@ -175,12 +193,8 @@ export const TabletKioskPage: React.FC = () => {
                   borderRadius: '99px',
                   fontSize: '13px',
                   fontWeight: 600,
-                  background: isActive
-                    ? 'var(--dark)'
-                    : isDone
-                    ? 'color-mix(in srgb, var(--green) 16%, transparent)'
-                    : 'transparent',
-                  color: isActive ? 'var(--on)' : isDone ? 'var(--green)' : 'var(--mut)',
+                  background: isActive ? 'var(--dark)' : 'transparent',
+                  color: isActive ? 'var(--on)' : isDone ? 'var(--ink)' : 'var(--mut)',
                 }}
               >
                 <span>{isDone ? '✓' : stepNum}</span>
@@ -471,6 +485,87 @@ export const TabletKioskPage: React.FC = () => {
                 marginBottom: '24px',
               }}
             >
+              {/* Whoever is Free (Fastest) Option */}
+              <button
+                type="button"
+                disabled={!fastestMetrics}
+                onClick={() => setSelectedEmployeeId('ANY_FREE')}
+                className={`card ${selectedEmployeeId === 'ANY_FREE' ? 'card-selected' : ''}`}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'stretch',
+                  textAlign: 'left',
+                  padding: '20px',
+                  gap: '14px',
+                  width: '100%',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <div
+                      style={{
+                        width: '54px',
+                        height: '54px',
+                        borderRadius: '20px',
+                        background: 'var(--dark)',
+                        color: 'var(--on)',
+                        border: '1px solid var(--edge)',
+                        display: 'grid',
+                        placeItems: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Zap size={22} />
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '20px', fontWeight: 700 }}>Whoever is Free</div>
+                      <div className="mut" style={{ fontSize: '13px', fontWeight: 600 }}>
+                        Next Available Chair
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                  <span className="status-badge">FAST</span>
+                  <span className="mut" style={{ fontSize: '13px', fontWeight: 600 }}>
+                    Auto-assign
+                  </span>
+                </div>
+
+                <div
+                  style={{
+                    padding: '12px 14px',
+                    borderRadius: '18px',
+                    background: 'var(--glass)',
+                    border: '1px solid var(--edge)',
+                    display: 'grid',
+                    gap: '6px',
+                    fontSize: '14px',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span className="mut">Assigned To</span>
+                    <strong>
+                      {fastestMetrics
+                        ? `${fastestMetrics.employee.name} (Chair ${fastestMetrics.employee.chairNumber})`
+                        : '—'}
+                    </strong>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span className="mut">Est. Wait</span>
+                    <strong>
+                      {!fastestMetrics
+                        ? 'Unavailable'
+                        : fastestMetrics.estimatedWaitMinutesForNewCustomer === 0
+                        ? 'Available Now'
+                        : `In ${formatWaitLabel(fastestMetrics.estimatedWaitMinutesForNewCustomer)}`}
+                    </strong>
+                  </div>
+                </div>
+              </button>
+
               {employeeMetricsList.map((m) => {
                 const { employee, currentToken, queueLength, estimatedWaitMinutesForNewCustomer } = m;
                 const isUnavailable = employee.status === 'UNAVAILABLE';
@@ -551,12 +646,7 @@ export const TabletKioskPage: React.FC = () => {
                         <span className="mut">Est. Wait</span>
                         <strong
                           style={{
-                            color:
-                              estimatedWaitMinutesForNewCustomer === 0
-                                ? 'var(--green)'
-                                : isUnavailable
-                                ? 'var(--red)'
-                                : 'var(--ink)',
+                            color: isUnavailable ? 'var(--red)' : 'var(--ink)',
                           }}
                         >
                           {estimatedWaitMinutesForNewCustomer === 0
