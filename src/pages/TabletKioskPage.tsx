@@ -10,6 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { InstallPwaButton } from '../components/InstallPwaButton';
 import { ServiceIcon } from '../components/ServiceIcon';
 import { StatusBadge } from '../components/StatusBadge';
 import { ThemeToggle } from '../components/ThemeToggle';
@@ -189,7 +190,10 @@ export const TabletKioskPage: React.FC = () => {
           })}
         </div>
 
-        <ThemeToggle />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <InstallPwaButton />
+          <ThemeToggle />
+        </div>
       </header>
 
       {/* Main Content */}
@@ -750,23 +754,19 @@ export const TabletKioskPage: React.FC = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <Link
             to="/display"
-            target="_blank"
-            rel="noreferrer"
             className="mut"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', textDecoration: 'none', fontWeight: 600 }}
           >
             <Monitor size={14} />
-            Open LED Display
+            LED Display
           </Link>
           <Link
             to="/demo"
-            target="_blank"
-            rel="noreferrer"
             className="mut"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', textDecoration: 'none', fontWeight: 600 }}
           >
             <SlidersHorizontal size={14} />
-            Staff Demo Controls
+            Staff Demo
           </Link>
         </div>
       </footer>

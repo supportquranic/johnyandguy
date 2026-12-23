@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Bell, CheckCircle2, Clock, UserCheck, Volume2, VolumeX } from 'lucide-react';
+import { Bell, CheckCircle2, Clock, SlidersHorizontal, Tablet, UserCheck, Volume2, VolumeX } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { InstallPwaButton } from '../components/InstallPwaButton';
 import { StatusBadge } from '../components/StatusBadge';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { useQueue } from '../context/QueueContext';
@@ -159,6 +161,7 @@ export const LedDisplayPage: React.FC = () => {
             {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
             <span>{soundEnabled ? 'Chime On' : 'Muted'}</span>
           </button>
+          <InstallPwaButton />
           <ThemeToggle />
         </div>
       </header>
@@ -494,6 +497,33 @@ export const LedDisplayPage: React.FC = () => {
           )}
         </div>
       </section>
+
+      <footer
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'flex-end',
+          gap: '14px',
+          fontSize: '13px',
+        }}
+      >
+        <Link
+          to="/"
+          className="mut"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', textDecoration: 'none', fontWeight: 600 }}
+        >
+          <Tablet size={14} />
+          Tablet Kiosk
+        </Link>
+        <Link
+          to="/demo"
+          className="mut"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', textDecoration: 'none', fontWeight: 600 }}
+        >
+          <SlidersHorizontal size={14} />
+          Staff Demo
+        </Link>
+      </footer>
     </div>
   );
 };

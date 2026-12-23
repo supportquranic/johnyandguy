@@ -1,0 +1,48 @@
+{
+  "name": "JOHNYANDGUY — Smart Token & Queue",
+  "short_name": "JOHNYANDGUY",
+  "description": "Smart Token & Live Queue Management System for JOHNYANDGUY",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tablet Kiosk",
+      "short_name": "Tablet",
+      "description": "Customer Token Machine",
+      "url": "/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "LED Display",
+      "short_name": "Display",
+      "description": "Live LED Queue Display",
+      "url": "/display",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Staff Demo Controls",
+      "short_name": "Demo",
+      "description": "Simulate Staff Queue Controls",
+      "url": "/demo",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
