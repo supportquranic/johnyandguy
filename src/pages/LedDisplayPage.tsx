@@ -191,12 +191,12 @@ export const LedDisplayPage: React.FC = () => {
         </div>
       )}
 
-      {/* TOP HERO SECTION: UP NEXT */}
-      <section className="card card-lilac" style={{ padding: '22px 28px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      {/* TOP HERO SECTION: UP NEXT IN LARGE CARDS */}
+      <section style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <UserCheck size={24} />
-            <h2 style={{ fontSize: '24px', fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase' }}>
+            <h2 style={{ fontSize: '24px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
               Up Next
             </h2>
           </div>
@@ -206,54 +206,70 @@ export const LedDisplayPage: React.FC = () => {
         </div>
 
         {upcomingTokens.length === 0 ? (
-          <div className="mut" style={{ fontSize: '18px', padding: '14px 0', textAlign: 'center' }}>
-            No customers currently waiting. Walk right up to the kiosk!
+          <div className="card" style={{ padding: '32px', textAlign: 'center', fontSize: '18px' }}>
+            <span className="mut">No customers currently waiting. Walk right up to the kiosk!</span>
           </div>
         ) : (
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-              gap: '12px',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+              gap: '16px',
             }}
           >
-            {upcomingTokens.slice(0, 8).map((item) => {
+            {upcomingTokens.slice(0, 4).map((item, idx) => {
               const emp = state.employees.find((e) => e.id === item.token.employeeId);
               return (
                 <div
                   key={item.token.id}
+                  className="card"
                   style={{
+                    padding: '24px',
+                    minHeight: '220px',
                     display: 'flex',
-                    alignItems: 'center',
+                    flexDirection: 'column',
                     justifyContent: 'space-between',
-                    gap: '12px',
-                    padding: '14px 18px',
-                    borderRadius: '18px',
-                    background: 'var(--glass-strong)',
-                    border: '1px solid var(--edge)',
-                    fontSize: '20px',
-                    fontWeight: 600,
+                    gap: '16px',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-                    <span
-                      style={{
-                        padding: '5px 12px',
-                        borderRadius: '99px',
-                        background: 'var(--dark)',
-                        color: 'var(--on)',
-                        fontSize: '18px',
-                        fontWeight: 700,
-                      }}
-                    >
-                      {item.token.displayCode}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span className="status-badge">
+                      Queue #{idx + 1}
                     </span>
-                    <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {item.token.customerName}
+                    <span className="mut" style={{ fontSize: '14px', fontWeight: 700 }}>
+                      CHAIR {item.token.chairNumber}
                     </span>
                   </div>
-                  <div className="mut" style={{ fontSize: '16px', fontWeight: 600, whiteSpace: 'nowrap' }}>
-                    {emp?.name} • Chair {item.token.chairNumber} • ~{item.estimatedWaitMinutes}m
+
+                  <div>
+                    <div style={{ fontSize: '52px', fontWeight: 700, lineHeight: 1, letterSpacing: '-0.02em', marginBottom: '8px' }}>
+                      {item.token.displayCode}
+                    </div>
+                    <div style={{ fontSize: '24px', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {item.token.customerName}
+                    </div>
+                    <div className="mut" style={{ fontSize: '14px', fontWeight: 500, marginTop: '4px' }}>
+                      {item.token.serviceNames.join(' + ')}
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      paddingTop: '12px',
+                      borderTop: '1px solid var(--edge)',
+                      fontSize: '15px',
+                      fontWeight: 600,
+                    }}
+                  >
+                    <span>{emp?.name}</span>
+                    <span>
+                      {item.estimatedWaitMinutes === 0
+                        ? 'Next Now'
+                        : `~${item.estimatedWaitMinutes} min wait`}
+                    </span>
                   </div>
                 </div>
               );
@@ -262,302 +278,154 @@ export const LedDisplayPage: React.FC = () => {
         )}
       </section>
 
-      {/* MAIN SECTION - CHAIR & EMPLOYEE STATUS */}
-      <section
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-          gap: '18px',
-        }}
-      >
-        {employeeMetricsList.map((m) => {
-          const {
-            employee,
-            currentToken,
-            nextToken,
-            remainingCurrentSeconds,
-            estimatedWaitMinutesForNewCustomer,
-          } = m;
-          const highlight = isRecentEventForEmployee(employee.id);
+      {/* MIDDLE SECTION: COMPACT CHAIR & CURRENT SERVICE CARDS */}
+      <section style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <Clock size={20} />
+            <h2 style={{ fontSize: '18px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+              Current Service &amp; Chairs
+            </h2>
+          </div>
+        </div>
 
-          return (
-            <div
-              key={employee.id}
-              className={`card ${currentToken ? 'card-peach' : ''} ${highlight ? 'highlight-pulse' : ''}`}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                gap: '16px',
-                padding: '24px',
-              }}
-            >
-              {/* Chair & Employee Header */}
-              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
-                <div>
-                  <div
-                    className="mut"
-                    style={{
-                      fontSize: '14px',
-                      fontWeight: 700,
-                      letterSpacing: '0.1em',
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    CHAIR {employee.chairNumber}
-                  </div>
-                  <div style={{ fontSize: '30px', fontWeight: 700, lineHeight: 1.15, textTransform: 'uppercase' }}>
-                    {employee.name}
-                  </div>
-                </div>
-                <StatusBadge status={employee.status} size="lg" />
-              </div>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+            gap: '14px',
+          }}
+        >
+          {employeeMetricsList.map((m) => {
+            const {
+              employee,
+              currentToken,
+              remainingCurrentSeconds,
+              estimatedWaitMinutesForNewCustomer,
+            } = m;
+            const highlight = isRecentEventForEmployee(employee.id);
 
-              {/* Now Serving Box */}
+            return (
               <div
-                style={{
-                  background: 'var(--glass-strong)',
-                  border: '1px solid var(--edge)',
-                  borderRadius: '22px',
-                  padding: '18px',
-                }}
-              >
-                <div
-                  className="mut"
-                  style={{
-                    fontSize: '13px',
-                    fontWeight: 700,
-                    letterSpacing: '0.08em',
-                    textTransform: 'uppercase',
-                    marginBottom: '6px',
-                  }}
-                >
-                  {currentToken ? 'NOW SERVING' : 'CHAIR STATUS'}
-                </div>
-
-                {currentToken ? (
-                  <>
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'baseline',
-                        justifyContent: 'space-between',
-                        gap: '10px',
-                        marginBottom: '6px',
-                      }}
-                    >
-                      <span style={{ fontSize: '44px', fontWeight: 700, lineHeight: 1, letterSpacing: '-0.02em' }}>
-                        {currentToken.displayCode}
-                      </span>
-                      <span
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                          fontSize: '18px',
-                          fontWeight: 700,
-                          fontVariantNumeric: 'tabular-nums',
-                          color: remainingCurrentSeconds === 0 ? 'var(--amber)' : 'var(--ink)',
-                        }}
-                      >
-                        <Clock size={18} />
-                        {remainingCurrentSeconds === 0
-                          ? 'Finishing'
-                          : `${formatCountdown(remainingCurrentSeconds)} left`}
-                      </span>
-                    </div>
-                    <div style={{ fontSize: '18px', fontWeight: 600 }}>
-                      {currentToken.customerName}
-                      <span className="mut" style={{ fontWeight: 500 }}>
-                        {' '}
-                        • {currentToken.serviceNames.join(' + ')}
-                      </span>
-                    </div>
-                  </>
-                ) : (
-                  <div style={{ fontSize: '24px', fontWeight: 700, padding: '10px 0' }}>
-                    {employee.status === 'AVAILABLE'
-                      ? 'Ready for Next Customer'
-                      : employee.status === 'ON_BREAK'
-                      ? 'On Short Break'
-                      : 'Currently Unavailable'}
-                  </div>
-                )}
-              </div>
-
-              {/* Next Customer & Estimated Availability */}
-              <div
+                key={employee.id}
+                className={`card ${highlight ? 'highlight-pulse' : ''}`}
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '8px',
-                  fontSize: '16px',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  padding: '16px 18px',
                 }}
               >
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '10px 14px',
-                    borderRadius: '16px',
-                    background: 'var(--glass)',
-                    border: '1px solid var(--edge)',
-                  }}
-                >
-                  <span className="mut" style={{ fontWeight: 700, fontSize: '13px', textTransform: 'uppercase' }}>
-                    Next Customer
-                  </span>
-                  <strong style={{ fontSize: '17px' }}>
-                    {nextToken ? `${nextToken.displayCode} • ${nextToken.customerName}` : 'No one waiting'}
-                  </strong>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                  <div>
+                    <div className="mut" style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                      CHAIR {employee.chairNumber}
+                    </div>
+                    <div style={{ fontSize: '20px', fontWeight: 700, textTransform: 'uppercase' }}>
+                      {employee.name}
+                    </div>
+                  </div>
+                  <StatusBadge status={employee.status} size="sm" />
                 </div>
 
                 <div
                   style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '4px 6px 0',
+                    background: 'var(--glass-strong)',
+                    border: '1px solid var(--edge)',
+                    borderRadius: '16px',
+                    padding: '12px 14px',
                   }}
                 >
-                  <span className="mut" style={{ fontSize: '14px', fontWeight: 600 }}>
-                    Estimated Availability
-                  </span>
-                  <strong
-                    style={{
-                      fontSize: '16px',
-                      color:
-                        estimatedWaitMinutesForNewCustomer === 0
-                          ? 'var(--green)'
-                          : estimatedWaitMinutesForNewCustomer < 0
-                          ? 'var(--red)'
-                          : 'var(--ink)',
-                    }}
-                  >
+                  {currentToken ? (
+                    <>
+                      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '8px' }}>
+                        <span style={{ fontSize: '26px', fontWeight: 700, lineHeight: 1 }}>
+                          {currentToken.displayCode}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: '14px',
+                            fontWeight: 700,
+                            fontVariantNumeric: 'tabular-nums',
+                            color: remainingCurrentSeconds === 0 ? 'var(--amber)' : 'var(--ink)',
+                          }}
+                        >
+                          {remainingCurrentSeconds === 0
+                            ? 'Finishing'
+                            : `${formatCountdown(remainingCurrentSeconds)} left`}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '14px', fontWeight: 600, marginTop: '4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {currentToken.customerName}
+                        <span className="mut" style={{ fontWeight: 500 }}>
+                          {' '}• {currentToken.serviceNames.join(' + ')}
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="mut" style={{ fontSize: '14px', fontWeight: 600 }}>
+                      {employee.status === 'AVAILABLE'
+                        ? 'Ready for Next Customer'
+                        : employee.status === 'ON_BREAK'
+                        ? 'On Short Break'
+                        : 'Currently Unavailable'}
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '13px' }}>
+                  <span className="mut" style={{ fontWeight: 600 }}>Est. Availability</span>
+                  <strong style={{ color: estimatedWaitMinutesForNewCustomer < 0 ? 'var(--red)' : 'var(--ink)' }}>
                     {formatWaitLabel(estimatedWaitMinutesForNewCustomer)}
                   </strong>
                 </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </section>
 
-      {/* BOTTOM SECTION: CURRENTLY BUSY & RECENTLY COMPLETED */}
-      <section
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '2fr 1fr',
-          gap: '18px',
-          flex: 1,
-        }}
-      >
-        {/* CURRENTLY BUSY */}
-        <div className="card" style={{ padding: '22px 26px', display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Clock size={22} />
-              <h2 style={{ fontSize: '20px', fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase' }}>
-                Currently Busy
-              </h2>
-            </div>
-            <span className="mut" style={{ fontSize: '14px', fontWeight: 600 }}>
-              {employeeMetricsList.filter((m) => m.currentToken !== null).length} active chairs
-            </span>
-          </div>
-
-          {employeeMetricsList.filter((m) => m.currentToken !== null).length === 0 ? (
-            <div className="mut" style={{ fontSize: '16px', padding: '18px 0', textAlign: 'center' }}>
-              All chairs are currently free.
-            </div>
-          ) : (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-                gap: '10px',
-              }}
-            >
-              {employeeMetricsList
-                .filter((m) => m.currentToken !== null)
-                .map(({ employee, currentToken, remainingCurrentSeconds }) => (
-                  <div
-                    key={employee.id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '12px',
-                      padding: '12px 16px',
-                      borderRadius: '18px',
-                      background: 'var(--glass-strong)',
-                      border: '1px solid var(--edge)',
-                      fontSize: '16px',
-                    }}
-                  >
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: 700 }}>
-                        {currentToken!.displayCode} — {currentToken!.customerName}
-                      </div>
-                      <div className="mut" style={{ fontSize: '13px', fontWeight: 600 }}>
-                        Chair {employee.chairNumber} • {employee.name}
-                      </div>
-                    </div>
-                    <strong style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
-                      {remainingCurrentSeconds === 0
-                        ? 'Finishing'
-                        : `${formatCountdown(remainingCurrentSeconds)} left`}
-                    </strong>
-                  </div>
-                ))}
-            </div>
-          )}
+      {/* BOTTOM SECTION: RECENTLY COMPLETED */}
+      <section className="card" style={{ padding: '18px 24px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <CheckCircle2 size={20} style={{ color: 'var(--green)' }} />
+          <h2 style={{ fontSize: '18px', fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase' }}>
+            Recently Completed
+          </h2>
         </div>
 
-        {/* RECENTLY COMPLETED */}
-        <div className="card" style={{ padding: '22px 26px', display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
-            <CheckCircle2 size={22} style={{ color: 'var(--green)' }} />
-            <h2 style={{ fontSize: '20px', fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase' }}>
-              Recently Completed
-            </h2>
+        {completedTokens.length === 0 ? (
+          <div className="mut" style={{ fontSize: '14px' }}>
+            Completed tokens will appear here.
           </div>
-
-          {completedTokens.length === 0 ? (
-            <div className="mut" style={{ fontSize: '15px', padding: '16px 0' }}>
-              Completed tokens will appear here.
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {completedTokens.map((tok) => {
-                const emp = state.employees.find((e) => e.id === tok.employeeId);
-                return (
-                  <div
-                    key={tok.id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '10px 14px',
-                      borderRadius: '16px',
-                      background: 'var(--glass)',
-                      border: '1px solid var(--edge)',
-                      fontSize: '15px',
-                    }}
-                  >
-                    <strong>
-                      {tok.displayCode} — {tok.customerName}
-                    </strong>
-                    <span className="mut" style={{ fontWeight: 600 }}>
-                      {emp?.name} • Chair {tok.chairNumber}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        ) : (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+            {completedTokens.map((tok) => {
+              const emp = state.employees.find((e) => e.id === tok.employeeId);
+              return (
+                <div
+                  key={tok.id}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '8px 14px',
+                    borderRadius: '99px',
+                    background: 'var(--glass)',
+                    border: '1px solid var(--edge)',
+                    fontSize: '14px',
+                  }}
+                >
+                  <strong>{tok.displayCode} — {tok.customerName}</strong>
+                  <span className="mut" style={{ fontWeight: 600 }}>
+                    ({emp?.name} • Chair {tok.chairNumber})
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       <footer
